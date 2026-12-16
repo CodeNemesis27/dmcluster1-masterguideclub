@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Members\Tables;
 
+use App\Enums\MemberStatus;
 use App\Models\Member;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -11,6 +12,7 @@ use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
@@ -21,10 +23,13 @@ class MembersTable
     {
         return $table
             ->columns([
+                ImageColumn::make('official_photo')
+                    ->label('')
+                    ->disk('public')
+                    ->circular(),
                 TextColumn::make('church.name')
                     ->searchable(),
-                TextColumn::make('official_photo')
-                    ->searchable(),
+
                 TextColumn::make('first_name')
                     ->searchable(),
                 TextColumn::make('middle_name')
@@ -44,7 +49,9 @@ class MembersTable
                     ->date()
                     ->sortable(),
                 TextColumn::make('status')
-                    ->badge(),
+                    ->badge()
+                    ->color(fn(?string $state): string => $state === MemberStatus::Active->value ? 'success' : 'gray')
+                    ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

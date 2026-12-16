@@ -22,7 +22,7 @@ return new class extends Migration
             $table->enum('gender', ['Male', 'Female']);
             $table->text('address');
             $table->string('phone_no');
-            $table->enum('position', ['President']);
+            $table->enum('position', ['President', 'Club Director', 'Treasurer', 'Secretary']);
             $table->date('date_invested');
             $table->enum('status', ['Active', 'Inactive']);
             $table->string('profile_document')->nullable();
