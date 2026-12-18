@@ -77,6 +77,6 @@ return [
         public_path('storage') => storage_path('app/public'),
     ],
 
-    'member_documents' => env('MEMBER_DOCUMENTS_DISK', 'local'),
+    'member_documents' => env('MEMBER_DOCUMENTS_DISK', 'private'),
 
 ];

@@ -23,7 +23,8 @@ class MemberForm
                     ->image()
                     ->avatar()
                     ->imageEditor()
-                    ->disk('r2')
+                    ->disk('private')
+                    ->directory('members')
                     ->columnSpanFull(),
 
                 TextInput::make('first_name')
@@ -34,7 +35,8 @@ class MemberForm
 
                 TextInput::make('middle_name')
                     ->label('Middle name')
-                    ->placeholder('Enter middle name'),
+                    ->placeholder('Enter middle name')
+                    ->dehydrateStateUsing(fn($state) => $state ?? ''),
 
                 TextInput::make('last_name')
                     ->label('Last name')
@@ -102,7 +104,8 @@ class MemberForm
 
                 FileUpload::make('profile_document')
                     ->label('Profile document (PDF)')
-                    ->disk('r2')
+                    ->disk('private')
+                    ->directory('member-documents')
                     ->helperText('Attach here the PDF file of the member\'s complete profile')
                     ->acceptedFileTypes(['application/pdf'])
                     ->maxSize(10240),

@@ -46,17 +46,19 @@ class Member extends Model
 
         // Remove the old picture from disk when it is replaced in the admin panel...
         static::updating(function (Member $member): void {
-            $old = $member->getOriginal('official_photo');
-
-            if ($member->isDirty('official_photo') && $old) {
-                Storage::disk('public')->delete($old);
+            foreach (['official_photo', 'profile_document'] as $column) {
+                if ($member->isDirty($column) && $member->getOriginal($column)) {
+                    Storage::disk('private')->delete($member->getOriginal($column));
+                }
             }
         });
 
-        // ...or when the member is deleted.
-        static::deleted(function (Member $member): void {
-            if ($member->official_photo) {
-                Storage::disk('public')->delete($member->official_photo);
+        // forceDeleted, not deleted: a normal (soft) delete must keep the files so the member can be restored.
+        static::forceDeleted(function (Member $member): void {
+            foreach (['official_photo', 'profile_document'] as $column) {
+                if ($member->{$column}) {
+                    Storage::disk('private')->delete($member->{$column});
+                }
             }
         });
     }
@@ -116,11 +118,17 @@ class Member extends Model
     /** Full URL of the picture, or null when the member has none. Uses the current host, so it also works on 127.0.0.1. */
     protected function officialPhotoUrl(): Attribute
     {
-        return Attribute::get(
-            fn(): ?string => $this->official_photo
-                ? Storage::disk('r2')->url($this->official_photo)
-                : null
-        );
+        return Attribute::get(function (): ?string {
+            if (! $this->official_photo) {
+                return null;
+            }
+
+            try {
+                return Storage::disk('private')->temporaryUrl($this->official_photo, now()->addHours(6));
+            } catch (\Throwable) {
+                return null; // the site shows the initials picture instead of failing
+            }
+        });
     }
 
     protected function age(): Attribute

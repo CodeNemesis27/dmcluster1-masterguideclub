@@ -26,7 +26,7 @@ class MembersTable
             ->columns([
                 ImageColumn::make('official_photo')
                     ->label('')
-                    ->disk('r2')
+                    ->disk('private')
                     ->circular(),
                 TextColumn::make('name')
                     ->weight(FontWeight::SemiBold)
