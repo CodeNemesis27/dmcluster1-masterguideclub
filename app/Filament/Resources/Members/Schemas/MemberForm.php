@@ -24,9 +24,6 @@ class MemberForm
                     ->avatar()
                     ->imageEditor()
                     ->disk('r2')
-                    ->directory('members')
-                    ->visibility('public')
-                    ->maxSize(2048) // KB. Raise it only together with PHP's upload_max_filesize.
                     ->columnSpanFull(),
 
                 TextInput::make('first_name')
