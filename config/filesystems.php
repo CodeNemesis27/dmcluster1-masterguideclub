@@ -60,6 +60,19 @@ return [
             'report' => false,
         ],
 
+        'documents' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => null, // R2 has no per-file permissions
+            'throw' => true,      // show real errors instead of failing silently
+            'report' => false,
+        ],
+
     ],
 
     /*
