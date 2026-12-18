@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "79f9733e36abcbcc4b79e943a549d068",
+    "content-hash": "8dd7187778af5881cb459aeed3f8d7b2",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -4595,6 +4595,60 @@
                 }
             ],
             "time": "2026-11-07T03:57:16+00:00"
+        },
+        {
+            "name": "octopyid/filament-palette",
+            "version": "v1.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/octopyid/filament-palette.git",
+                "reference": "1e0801fb8edac2d7a2c995e5987e95c1b5729875"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/octopyid/filament-palette/zipball/1e0801fb8edac2d7a2c995e5987e95c1b5729875",
+                "reference": "1e0801fb8edac2d7a2c995e5987e95c1b5729875",
+                "shasum": ""
+            },
+            "require": {
+                "filament/filament": "^3.3|^4|^5",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.30",
+                "orchestra/testbench": "^9.0|^10.0|^11.0",
+                "pestphp/pest": "^3.0|^5.0",
+                "pestphp/pest-plugin-laravel": "^3.0|^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Octopy\\Filament\\Palette\\Providers\\PaletteServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Octopy\\Filament\\Palette\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Supian M",
+                    "email": "supianidz@octopy.dev"
+                }
+            ],
+            "description": "Easily switch and customize the UI color palette for your FilamentPHP",
+            "support": {
+                "issues": "https://github.com/OctopyID/FilamentPalette/issues",
+                "source": "https://github.com/OctopyID/FilamentPalette/tree/v1.1.0"
+            },
+            "time": "2026-08-25T12:16:44+00:00"
         },
         {
             "name": "openspout/openspout",

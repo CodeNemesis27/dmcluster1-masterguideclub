@@ -147,4 +147,9 @@ class Member extends Model
             'status' => (string) $this->status,
         ];
     }
+
+    public function getNameAttribute(): string
+    {
+        return $this->first_name . ' ' . $this->last_name;
+    }
 }

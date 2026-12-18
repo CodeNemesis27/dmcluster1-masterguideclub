@@ -7,6 +7,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ChurchesTable
 {
@@ -16,6 +17,22 @@ class ChurchesTable
             ->columns([
                 TextColumn::make('name')
                     ->searchable(),
+                TextColumn::make('members_count')
+                    ->counts('members')
+                    ->alignCenter()
+                    ->label('Overall members'),
+                TextColumn::make('active_members_count')
+                    ->counts([
+                        'members as active_members_count' => fn(Builder $query) => $query->where('status', 'Active'),
+                    ])
+                    ->alignCenter()
+                    ->label('Active members'),
+                TextColumn::make('inactive_members_count')
+                    ->counts([
+                        'members as inactive_members_count' => fn(Builder $query) => $query->where('status', 'Inactive'),
+                    ])
+                    ->alignCenter()
+                    ->label('Inactive members'),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -29,7 +46,7 @@ class ChurchesTable
                 //
             ])
             ->recordActions([
-                EditAction::make(),
+                // EditAction::make(),
             ])
             ->toolbarActions([
                 //

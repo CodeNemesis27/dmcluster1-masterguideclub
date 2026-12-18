@@ -9,11 +9,4 @@ use Filament\Resources\Pages\ViewRecord;
 class ViewMember extends ViewRecord
 {
     protected static string $resource = MemberResource::class;
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            EditAction::make(),
-        ];
-    }
 }

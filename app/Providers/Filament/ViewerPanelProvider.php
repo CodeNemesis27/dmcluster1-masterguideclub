@@ -32,12 +32,13 @@ class ViewerPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Viewer/Resources'), for: 'App\Filament\Viewer\Resources')
             ->discoverPages(in: app_path('Filament/Viewer/Pages'), for: 'App\Filament\Viewer\Pages')
             ->pages([
-                Dashboard::class,
+                // Dashboard::class,
             ])
+            ->topNavigation()
             ->discoverWidgets(in: app_path('Filament/Viewer/Widgets'), for: 'App\Filament\Viewer\Widgets')
             ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                // AccountWidget::class,
+                // FilamentInfoWidget::class,
             ])
             ->middleware([
                 DisableBladeIconComponents::class,

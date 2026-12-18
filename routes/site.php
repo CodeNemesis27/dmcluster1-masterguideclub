@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 | Only the Members page uses the database. The other pages are plain views.
 */
 
-Route::view('/', 'site.home')->name('site.home');
+Route::view('/', 'site.homepage')->name('site.homepage');
 Route::view('/about', 'site.about')->name('site.about');
 Route::view('/programs', 'site.programs')->name('site.programs');
 Route::get('/members', [MemberController::class, 'index'])->name('site.members');

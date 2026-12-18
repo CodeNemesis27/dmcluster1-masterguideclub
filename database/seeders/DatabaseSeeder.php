@@ -20,7 +20,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             ChurchSeeder::class,
-            MemberSeeder::class,
             UserSeeder::class,
         ]);
     }

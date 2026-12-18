@@ -4,7 +4,7 @@ use App\Http\Controllers\MemberDocumentController;
 use App\Http\Middleware\RedirectToRolePanel;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+// Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified', RedirectToRolePanel::class])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
@@ -20,3 +20,4 @@ Route::get('/m/{member:qr_token}', MemberDocumentController::class)
 
 
 require __DIR__ . '/settings.php';
+require __DIR__ . '/site.php';

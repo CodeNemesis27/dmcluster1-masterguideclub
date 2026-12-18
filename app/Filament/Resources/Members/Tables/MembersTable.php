@@ -5,12 +5,13 @@ namespace App\Filament\Resources\Members\Tables;
 use App\Enums\MemberStatus;
 use App\Models\Member;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteBulkAction;
-use Filament\Actions\RestoreBulkAction;
+use Illuminate\Support\Carbon;
 use Filament\Actions\ViewAction;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -27,21 +28,29 @@ class MembersTable
                     ->label('')
                     ->disk('public')
                     ->circular(),
+                TextColumn::make('name')
+                    ->weight(FontWeight::SemiBold)
+                    ->searchable(query: function ($query, $search) {
+                        $query->where(function ($q) use ($search) {
+                            $q->where('first_name', 'like', "%{$search}%")
+                                ->orWhere('last_name', 'like', "%{$search}%");
+                        });
+                    }),
                 TextColumn::make('church.name')
-                    ->searchable(),
-
-                TextColumn::make('first_name')
-                    ->searchable(),
-                TextColumn::make('middle_name')
-                    ->searchable(),
-                TextColumn::make('last_name')
                     ->searchable(),
                 TextColumn::make('date_of_birth')
                     ->date()
-                    ->sortable(),
+                    ->description(fn($record): ?string => $record->date_of_birth
+                        ? Carbon::parse($record->date_of_birth)->age . ' years old'
+                        : null),
                 TextColumn::make('gender')
-                    ->badge(),
+                    ->badge()
+                    ->color(fn(string $state): string => match ($state) {
+                        'Male' => 'info',
+                        'Female' => 'danger',
+                    }),
                 TextColumn::make('phone_no')
+                    ->label('Phone no.')
                     ->searchable(),
                 TextColumn::make('position')
                     ->badge(),
@@ -50,33 +59,45 @@ class MembersTable
                     ->sortable(),
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn(?string $state): string => $state === MemberStatus::Active->value ? 'success' : 'gray')
-                    ->sortable(),
+                    ->color(fn(?string $state): string => $state === MemberStatus::Active->value ? 'success' : 'danger'),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->dateTime('M d, Y')
+                    ->description(fn(Member $record): string => $record->created_at
+                        ? \Carbon\Carbon::parse($record->created_at)->diffForHumans()
+                        : '')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->dateTime('M d, Y h:i A')
                     ->sortable()
+                    ->description(fn(Member $record): string => $record->updated_at
+                        ? \Carbon\Carbon::parse($record->updated_at)->diffForHumans()
+                        : '')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('deleted_at')
-                    ->dateTime()
+                    ->dateTime('M d, Y h:i A')
                     ->sortable()
+                    ->description(fn(Member $record): string => $record->deleted_at
+                        ? \Carbon\Carbon::parse($record->deleted_at)->diffForHumans()
+                        : '')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
-                Action::make('printQr')
-                    ->label('Print QR')
-                    ->icon(Heroicon::OutlinedQrCode)
-                    ->url(fn(Member $record): string => route('filament.admin.members.qr', $record))
-                    ->openUrlInNewTab()
-                    ->hidden(fn(Member $record): bool => $record->trashed()),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make()
+                        ->slideOver()
+                        ->modalWidth('md'),
+                    Action::make('printQr')
+                        ->label('Print QR')
+                        ->icon(Heroicon::OutlinedQrCode)
+                        ->url(fn(Member $record): string => route('filament.admin.members.qr', $record))
+                        ->openUrlInNewTab()
+                        ->hidden(fn(Member $record): bool => $record->trashed()),
+                ])
             ])
             ->toolbarActions([
                 //

@@ -10,8 +10,6 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -22,6 +20,7 @@ use App\Filament\Resources\Members\MemberResource;
 use App\Models\Member;
 use Filament\Enums\GlobalSearchPosition;
 use Illuminate\Support\Facades\Route;
+use Octopy\Filament\Palette\PaletteSwitcherPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -31,21 +30,29 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->brandName('C1 MGClub Admin')
             ->colors([
                 'primary' => Color::Violet,
             ])
+            ->favicon(asset('images/cluster1logo.png'))
+            ->profile()
+            ->globalSearch(position: GlobalSearchPosition::Sidebar)
             ->font('Onest')
             ->topbar(false)
+            ->sidebarCollapsibleOnDesktop()
+            ->plugins([
+                PaletteSwitcherPlugin::make()
+            ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
-                Dashboard::class,
+                // Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                // AccountWidget::class,
+                // FilamentInfoWidget::class,
             ])
             ->middleware([
                 DisableBladeIconComponents::class,
