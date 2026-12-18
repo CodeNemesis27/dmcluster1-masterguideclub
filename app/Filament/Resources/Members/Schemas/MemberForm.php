@@ -18,13 +18,12 @@ class MemberForm
     {
         return $schema
             ->components([
-
                 FileUpload::make('official_photo')
                     ->label('Official photo')
                     ->image()
                     ->avatar()
                     ->imageEditor()
-                    ->disk('public')
+                    ->disk('r2')
                     ->directory('members')
                     ->visibility('public')
                     ->maxSize(2048) // KB. Raise it only together with PHP's upload_max_filesize.
@@ -106,7 +105,8 @@ class MemberForm
 
                 FileUpload::make('profile_document')
                     ->label('Profile document (PDF)')
-                    ->disk(config('filesystems.member_documents'))
+                    // ->disk(config('filesystems.member_documents'))
+                    ->disk('r2')
                     ->directory('member-documents')
                     ->visibility('private')
                     ->helperText('Attach here the PDF file of the member\'s complete profile')
