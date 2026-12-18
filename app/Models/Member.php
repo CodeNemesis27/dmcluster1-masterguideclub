@@ -117,7 +117,9 @@ class Member extends Model
     protected function officialPhotoUrl(): Attribute
     {
         return Attribute::get(
-            fn(): ?string => $this->official_photo ? asset('storage/' . ltrim($this->official_photo, '/')) : null
+            fn(): ?string => $this->official_photo
+                ? Storage::disk('r2')->url($this->official_photo)
+                : null
         );
     }
 

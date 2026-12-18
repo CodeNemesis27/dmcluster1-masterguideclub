@@ -102,10 +102,7 @@ class MemberForm
 
                 FileUpload::make('profile_document')
                     ->label('Profile document (PDF)')
-                    // ->disk(config('filesystems.member_documents'))
                     ->disk('r2')
-                    ->directory('member-documents')
-                    ->visibility('private')
                     ->helperText('Attach here the PDF file of the member\'s complete profile')
                     ->acceptedFileTypes(['application/pdf'])
                     ->maxSize(10240),
