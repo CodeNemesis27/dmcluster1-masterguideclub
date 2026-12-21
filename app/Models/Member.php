@@ -116,7 +116,6 @@ class Member extends Model
         );
     }
 
-
     /** Full URL of the picture, or null when the member has none. Uses the current host, so it also works on 127.0.0.1. */
     protected function officialPhotoUrl(): Attribute
     {
@@ -126,9 +125,11 @@ class Member extends Model
             }
 
             try {
-                return Storage::disk('private')->temporaryUrl($this->official_photo, now()->addHours(6));
-            } catch (\Throwable) {
-                return null; // the site shows the initials picture instead of failing
+                return Storage::disk(config('members.disk'))
+                    ->temporaryUrl($this->official_photo, now()->addHours(6));
+            } catch (\Throwable $e) {
+                report($e); // now it shows up in Logs instead of being hidden
+                return null;
             }
         });
     }
