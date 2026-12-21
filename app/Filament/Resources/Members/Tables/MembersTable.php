@@ -48,12 +48,7 @@ class MembersTable
                     ->description(fn($record): ?string => $record->date_of_birth
                         ? Carbon::parse($record->date_of_birth)->age . ' years old'
                         : null),
-                TextColumn::make('gender')
-                    ->badge()
-                    ->color(fn(string $state): string => match ($state) {
-                        'Male' => 'info',
-                        'Female' => 'danger',
-                    }),
+
                 TextColumn::make('phone_no')
                     ->label('Phone no.')
                     ->searchable(),
@@ -92,14 +87,6 @@ class MembersTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('church')
-                    ->relationship('church', 'name')
-                    ->searchable()
-                    ->preload(),
-                SelectFilter::make('position')
-                    ->options(MemberPosition::class),
-                SelectFilter::make('status')
-                    ->options(MemberStatus::class),
                 TrashedFilter::make(),
             ])
             ->recordActions([
