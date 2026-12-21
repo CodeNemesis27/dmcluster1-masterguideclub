@@ -77,7 +77,7 @@ class MemberInfolist
                                     ->hiddenLabel()
                                     ->alignCenter()
                                     ->circular()
-                                    ->disk('public')
+                                    ->disk(config('members.disk'))
                                     ->imageSize(150)
                                     ->placeholder('-'),
                             ]),

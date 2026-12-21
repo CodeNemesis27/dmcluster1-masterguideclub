@@ -150,13 +150,13 @@ class Member extends Model
     {
         return [
             'name' => $this->display_name,
-            'role' => (string) $this->position,
+            'role' => $this->position?->value ?? '',
             'dob' => $this->date_of_birth->format('Y-m-d'),
             'photo' => $this->official_photo_url ?? '',
             'address' => (string) $this->address,
             'date_invested' => $this->date_invested->format('Y-m-d'),
             'church' => (string) ($this->church?->name ?? ''),
-            'status' => (string) $this->status,
+            'status' => $this->status?->value ?? '',
         ];
     }
 
