@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('members', function (Blueprint $table) {
             $table->id();
+            $table->uuid('uuid')->unique();
             $table->foreignId('church_id')->constrained('churches')->cascadeOnDelete();
             $table->string('official_photo')->nullable();
             $table->string('first_name');
@@ -25,7 +26,7 @@ return new class extends Migration
             $table->enum('position', ['President', 'Club Director', 'Treasurer', 'Secretary']);
             $table->date('date_invested');
             $table->enum('status', ['Active', 'Inactive']);
-            $table->string('profile_document')->nullable();
+            $table->string('personal_data_sheet')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

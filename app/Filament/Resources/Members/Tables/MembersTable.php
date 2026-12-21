@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\Members\Tables;
 
+use App\Enums\MemberPosition;
 use App\Enums\MemberStatus;
 use App\Models\Member;
+use App\Services\MemberQrCode;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
@@ -13,8 +15,10 @@ use Illuminate\Support\Carbon;
 use Filament\Actions\ViewAction;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 
@@ -26,7 +30,8 @@ class MembersTable
             ->columns([
                 ImageColumn::make('official_photo')
                     ->label('')
-                    ->disk('private')
+                    ->disk(config('members.disk'))
+                    ->visibility('private')
                     ->circular(),
                 TextColumn::make('name')
                     ->weight(FontWeight::SemiBold)
@@ -60,6 +65,10 @@ class MembersTable
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn(?string $state): string => $state === MemberStatus::Active->value ? 'success' : 'danger'),
+                IconColumn::make('personal_data_sheet')
+                    ->label('PDS')
+                    ->boolean()
+                    ->state(fn(Member $record): bool => filled($record->personal_data_sheet)),
                 TextColumn::make('created_at')
                     ->dateTime('M d, Y')
                     ->description(fn(Member $record): string => $record->created_at
@@ -83,6 +92,14 @@ class MembersTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                SelectFilter::make('church')
+                    ->relationship('church', 'name')
+                    ->searchable()
+                    ->preload(),
+                SelectFilter::make('position')
+                    ->options(MemberPosition::class),
+                SelectFilter::make('status')
+                    ->options(MemberStatus::class),
                 TrashedFilter::make(),
             ])
             ->recordActions([
@@ -94,9 +111,21 @@ class MembersTable
                     Action::make('printQr')
                         ->label('Print QR')
                         ->icon(Heroicon::OutlinedQrCode)
-                        ->url(fn(Member $record): string => route('filament.admin.members.qr', $record))
-                        ->openUrlInNewTab()
-                        ->hidden(fn(Member $record): bool => $record->trashed()),
+                        ->color('gray')
+                        ->disabled(fn(Member $record): bool => blank($record->personal_data_sheet))
+                        ->tooltip(fn(Member $record): ?string => blank($record->personal_data_sheet)
+                            ? 'Upload this member\'s personal data sheet first.'
+                            : null)
+                        ->action(function (Member $record) {
+                            // Build the image first so any error shows up as a normal Filament error.
+                            $png = app(MemberQrCode::class)->png($record);
+
+                            return response()->streamDownload(
+                                fn() => print($png),
+                                "{$record->fileSlug()}-qr.png",
+                                ['Content-Type' => 'image/png'],
+                            );
+                        }),
                 ])
             ])
             ->toolbarActions([

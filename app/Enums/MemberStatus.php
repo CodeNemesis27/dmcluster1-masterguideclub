@@ -2,27 +2,24 @@
 
 namespace App\Enums;
 
-/**
- * Membership status. Stored as text in the `members.status` column.
- */
-enum MemberStatus: string
+use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasLabel;
+
+enum MemberStatus: string implements HasColor, HasLabel
 {
     case Active = 'Active';
     case Inactive = 'Inactive';
 
-    /**
-     * Options for dropdowns and toggles: [value => label].
-     *
-     * @return array<string, string>
-     */
-    public static function options(): array
+    public function getLabel(): string
     {
-        $options = [];
+        return $this->value;
+    }
 
-        foreach (self::cases() as $case) {
-            $options[$case->value] = $case->value;
-        }
-
-        return $options;
+    public function getColor(): string
+    {
+        return match ($this) {
+            self::Active => 'success',
+            self::Inactive => 'gray',
+        };
     }
 }

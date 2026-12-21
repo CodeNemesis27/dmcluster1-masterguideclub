@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\Gender;
+use App\Enums\MemberPosition;
 use chillerlan\QRCode\Common\EccLevel;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
@@ -13,10 +15,13 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Str;
 use App\Enums\MemberStatus;
 use Illuminate\Database\Eloquent\Builder;
+use Throwable;
 
 class Member extends Model
 {
     use SoftDeletes;
+
+    private const FILE_COLUMNS = ['official_photo', 'personal_data_sheet'];
 
     protected $fillable = [
         'church_id',
@@ -31,34 +36,42 @@ class Member extends Model
         'position',
         'date_invested',
         'status',
-        'profile_document',
+        'personal_data_sheet',
     ];
 
-    // Keeps the token out of API / JSON output
-    protected $hidden = ['qr_token'];
+    protected function casts(): array
+    {
+        return [
+            'date_of_birth' => 'date',
+            'date_invested' => 'date',
+            'gender' => Gender::class,
+            'position' => MemberPosition::class,
+            'status' => MemberStatus::class,
+        ];
+    }
 
     protected static function booted(): void
     {
-        // Every new member gets a unique, unguessable token
+        // Random, unguessable identifier used in the public QR code link.
         static::creating(function (Member $member): void {
-            $member->qr_token = Str::random(32);
+            if (blank($member->uuid)) {
+                $member->uuid = (string) Str::uuid();
+            }
         });
 
-        // Remove the old picture from disk when it is replaced in the admin panel...
-        static::updating(function (Member $member): void {
-            foreach (['official_photo', 'profile_document'] as $column) {
-                if ($member->isDirty($column) && $member->getOriginal($column)) {
-                    Storage::disk('private')->delete($member->getOriginal($column));
+        // A replaced or removed upload must not stay behind in the bucket.
+        static::updated(function (Member $member): void {
+            foreach (self::FILE_COLUMNS as $column) {
+                if ($member->wasChanged($column)) {
+                    static::deleteStoredFile($member->getOriginal($column));
                 }
             }
         });
 
-        // forceDeleted, not deleted: a normal (soft) delete must keep the files so the member can be restored.
+        // Soft-deleted members keep their files so they can be restored.
         static::forceDeleted(function (Member $member): void {
-            foreach (['official_photo', 'profile_document'] as $column) {
-                if ($member->{$column}) {
-                    Storage::disk('private')->delete($member->{$column});
-                }
+            foreach (self::FILE_COLUMNS as $column) {
+                static::deleteStoredFile($member->{$column});
             }
         });
     }
@@ -68,20 +81,16 @@ class Member extends Model
         return $this->belongsTo(Church::class);
     }
 
-    // The QR code as an SVG data URI, ready for <img src="...">
-    public function qrImage(): string
+    protected function fullName(): Attribute
     {
-        $options = new QROptions(['eccLevel' => EccLevel::Q]);
-
-        return (new QRCode($options))->render(route('members.document', $this->qr_token));
+        return Attribute::get(fn(): string => collect([$this->first_name, $this->middle_name, $this->last_name])
+            ->filter()
+            ->implode(' '));
     }
 
-    protected function casts(): array
+    public function fileSlug(): string
     {
-        return [
-            'date_of_birth' => 'date',
-            'date_invested' => 'date',
-        ];
+        return Str::slug("{$this->last_name} {$this->first_name}") ?: "member-{$this->getKey()}";
     }
 
     /* ---------- scopes ---------- */
@@ -107,13 +116,6 @@ class Member extends Model
         );
     }
 
-    /** First, middle and last name together. Used in the admin panel. */
-    protected function fullName(): Attribute
-    {
-        return Attribute::get(
-            fn(): string => trim(implode(' ', array_filter([$this->first_name, $this->middle_name, $this->last_name])))
-        );
-    }
 
     /** Full URL of the picture, or null when the member has none. Uses the current host, so it also works on 127.0.0.1. */
     protected function officialPhotoUrl(): Attribute
@@ -161,5 +163,19 @@ class Member extends Model
     public function getNameAttribute(): string
     {
         return $this->first_name . ' ' . $this->last_name;
+    }
+
+    protected static function deleteStoredFile(?string $path): void
+    {
+        if (blank($path)) {
+            return;
+        }
+
+        try {
+            Storage::disk(config('members.disk'))->delete($path);
+        } catch (Throwable $exception) {
+            // Never block saving a member because an old file could not be removed.
+            report($exception);
+        }
     }
 }

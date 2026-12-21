@@ -15,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -71,6 +72,11 @@ class MemberResource extends Resource
             'view' => ViewMember::route('/{record}'),
             // 'edit' => EditMember::route('/{record}/edit'),
         ];
+    }
+
+    public static function getRecordTitle(?Model $record): string | Htmlable | null
+    {
+        return $record?->full_name;
     }
 
     public static function getRecordRouteBindingEloquentQuery(): Builder

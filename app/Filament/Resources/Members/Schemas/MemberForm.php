@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Members\Schemas;
 
+use App\Enums\Gender;
+use App\Enums\MemberPosition;
 use App\Enums\MemberStatus;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -23,8 +25,10 @@ class MemberForm
                     ->image()
                     ->avatar()
                     ->imageEditor()
-                    ->disk('private')
-                    ->directory('members')
+                    ->disk(config('members.disk'))
+                    ->directory('members/photos')
+                    ->visibility('private')
+                    ->preventFilePathTampering()
                     ->columnSpanFull(),
 
                 TextInput::make('first_name')
@@ -35,8 +39,7 @@ class MemberForm
 
                 TextInput::make('middle_name')
                     ->label('Middle name')
-                    ->placeholder('Enter middle name')
-                    ->dehydrateStateUsing(fn($state) => $state ?? ''),
+                    ->placeholder('Enter middle name'),
 
                 TextInput::make('last_name')
                     ->label('Last name')
@@ -45,7 +48,7 @@ class MemberForm
                     ->maxLength(255),
 
                 Select::make('gender')
-                    ->options(['Male' => 'Male', 'Female' => 'Female'])
+                    ->options(Gender::class)
                     ->required(),
 
                 TextInput::make('phone_no')
@@ -56,12 +59,7 @@ class MemberForm
 
                 Select::make('position')
                     ->required()
-                    ->options([
-                        'President' => 'President',
-                        'Club Director' => 'Club Director',
-                        'Treasurer' => 'Treasurer',
-                        'Secretary' => 'Secretary',
-                    ]),
+                    ->options(MemberPosition::class),
 
                 Select::make('church_id')
                     ->label('Church')
@@ -82,16 +80,17 @@ class MemberForm
                     ->label('Date invested')
                     ->placeholder('Select date')
                     ->required()
+                    ->maxDate(now())
                     ->native(false)
                     ->displayFormat('F j, Y'),
 
                 ToggleButtons::make('status')
-                    ->options(MemberStatus::options())
+                    ->options(MemberStatus::class)
+                    ->default(MemberStatus::Active->value)
                     ->colors([
                         MemberStatus::Active->value => 'success',
                         MemberStatus::Inactive->value => 'danger',
                     ])
-                    ->default(MemberStatus::Active->value)
                     ->inline()
                     ->required(),
 
@@ -102,11 +101,15 @@ class MemberForm
                     ->maxLength(1000)
                     ->columnSpanFull(),
 
-                FileUpload::make('profile_document')
-                    ->label('Profile document (PDF)')
-                    ->disk('private')
-                    ->directory('member-documents')
-                    ->helperText('Attach here the PDF file of the member\'s complete profile')
+                FileUpload::make('personal_data_sheet')
+                    ->label('Personal data sheet (PDF)')
+                    ->disk(config('members.disk'))
+                    ->directory('members/personal-data-sheets')
+                    ->visibility('private')
+                    ->downloadable()
+                    ->openable()
+                    ->preventFilePathTampering()
+                    ->helperText('Attach here the PDF file of the member\'s personal data sheet')
                     ->acceptedFileTypes(['application/pdf'])
                     ->maxSize(10240),
 
