@@ -58,8 +58,7 @@ class MembersTable
                     ->date()
                     ->sortable(),
                 TextColumn::make('status')
-                    ->badge()
-                    ->color(fn(?string $state): string => $state === MemberStatus::Active->value ? 'success' : 'danger'),
+                    ->badge(),
                 IconColumn::make('personal_data_sheet')
                     ->label('PDS')
                     ->boolean()
@@ -87,6 +86,14 @@ class MembersTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                SelectFilter::make('church')
+                    ->relationship('church', 'name')
+                    ->searchable()
+                    ->preload(),
+                SelectFilter::make('position')
+                    ->options(MemberPosition::class),
+                SelectFilter::make('status')
+                    ->options(MemberStatus::class),
                 TrashedFilter::make(),
             ])
             ->recordActions([
