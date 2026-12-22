@@ -39,6 +39,7 @@ class MemberForm
 
                 TextInput::make('middle_name')
                     ->label('Middle name')
+                    ->required()
                     ->placeholder('Enter middle name'),
 
                 TextInput::make('last_name')

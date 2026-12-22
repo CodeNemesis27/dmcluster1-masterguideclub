@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
@@ -44,7 +45,8 @@ class UsersTable
                         'Admin' => 'info',
                         'Viewer' => 'danger',
                     }),
-                TextColumn::make('approvedBy.name'),
+                TextColumn::make('approvedBy.name')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('approved_at')
                     ->dateTime('M d, Y h:i A'),
                 TextColumn::make('created_at')
@@ -64,6 +66,8 @@ class UsersTable
             ->filters([
                 TrashedFilter::make()
             ])
+            ->recordAction(null)
+            ->recordUrl(null)
             ->recordActions([
                 ActionGroup::make([
                     Action::make('approveUser')
@@ -105,7 +109,10 @@ class UsersTable
                         }),
                     DeleteAction::make()
                         ->label('Archive')
-                        ->icon(Heroicon::OutlinedArchiveBoxArrowDown),
+                        ->modalHeading('Archive User')
+                        ->modalDescription('Once archived, this user will no longer be able to log in. Are you sure you want to continue?')
+                        ->icon(Heroicon::OutlinedArchiveBoxArrowDown)
+                        ->hidden(fn(User $record): bool => $record->role === 'Admin'),
                     RestoreAction::make()
                 ])
             ])

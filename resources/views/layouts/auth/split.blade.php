@@ -39,7 +39,7 @@
                         <x-app-logo-icon class="size-9 fill-current text-black dark:text-white" />
                     </span>
 
-                    <span class="sr-only">{{ config('app.name', 'Laravel') }}</span>
+                    <span class="sr-only">Cluster 1 Masterguide Club</span>
                 </a>
 
                 <div class="flex justify-center">

@@ -8,6 +8,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 
 class MemberInfolist
 {
@@ -25,14 +26,19 @@ class MemberInfolist
                             ->icon('heroicon-o-user')
                             ->columns(3)
                             ->schema([
-                                TextEntry::make('first_name'),
+                                TextEntry::make('first_name')
+                                    ->weight(FontWeight::SemiBold),
                                 TextEntry::make('middle_name')
+                                    ->weight(FontWeight::SemiBold)
                                     ->placeholder('-'),
-                                TextEntry::make('last_name'),
+                                TextEntry::make('last_name')
+                                    ->weight(FontWeight::SemiBold),
                                 TextEntry::make('date_of_birth')
-                                    ->date(),
+                                    ->date()
+                                    ->weight(FontWeight::SemiBold),
                                 TextEntry::make('gender')
-                                    ->badge(),
+                                    ->badge()
+                                    ->weight(FontWeight::SemiBold),
                             ]),
 
                         Section::make('Contact Details')
@@ -42,9 +48,11 @@ class MemberInfolist
                             ->schema([
                                 TextEntry::make('phone_no')
                                     ->label('Phone number')
+                                    ->weight(FontWeight::SemiBold)
                                     ->icon('heroicon-o-device-phone-mobile')
                                     ->copyable(),
                                 TextEntry::make('address')
+                                    ->weight(FontWeight::SemiBold)
                                     ->icon('heroicon-o-map-pin')
                                     ->columnSpanFull(),
                             ]),
@@ -55,12 +63,16 @@ class MemberInfolist
                             ->columns(2)
                             ->schema([
                                 TextEntry::make('church.name')
+                                    ->weight(FontWeight::SemiBold)
                                     ->label('Church'),
                                 TextEntry::make('position')
+                                    ->weight(FontWeight::SemiBold)
                                     ->badge(),
                                 TextEntry::make('date_invested')
+                                    ->weight(FontWeight::SemiBold)
                                     ->date(),
                                 TextEntry::make('status')
+                                    ->weight(FontWeight::SemiBold)
                                     ->badge(),
                             ]),
                     ]),
@@ -88,12 +100,15 @@ class MemberInfolist
                             ->schema([
                                 TextEntry::make('created_at')
                                     ->dateTime()
+                                    ->weight(FontWeight::SemiBold)
                                     ->placeholder('-'),
                                 TextEntry::make('updated_at')
                                     ->dateTime()
+                                    ->weight(FontWeight::SemiBold)
                                     ->placeholder('-'),
                                 TextEntry::make('deleted_at')
                                     ->dateTime()
+                                    ->weight(FontWeight::SemiBold)
                                     ->visible(fn(Member $record): bool => $record->trashed()),
                             ]),
                     ]),
