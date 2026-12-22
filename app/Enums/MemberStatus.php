@@ -19,7 +19,7 @@ enum MemberStatus: string implements HasColor, HasLabel
     {
         return match ($this) {
             self::Active => 'success',
-            self::Inactive => 'gray',
+            self::Inactive => 'danger',
         };
     }
 }

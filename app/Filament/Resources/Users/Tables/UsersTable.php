@@ -72,6 +72,7 @@ class UsersTable
                 ActionGroup::make([
                     Action::make('approveUser')
                         ->label('Approve user')
+                        ->modalDescription('Once approved, this user can be able to log in. Are you sure you want to continue?')
                         ->icon(Heroicon::OutlinedCheckCircle)
                         ->color('success')
                         ->requiresConfirmation()
@@ -112,6 +113,7 @@ class UsersTable
                         ->modalHeading('Archive User')
                         ->modalDescription('Once archived, this user will no longer be able to log in. Are you sure you want to continue?')
                         ->icon(Heroicon::OutlinedArchiveBoxArrowDown)
+                        ->modalSubmitActionLabel('Confirm')
                         ->hidden(fn(User $record): bool => $record->role === 'Admin'),
                     RestoreAction::make()
                 ])
