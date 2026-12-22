@@ -58,11 +58,7 @@ class MembersTable
                     ->date()
                     ->sortable(),
                 TextColumn::make('status')
-                    ->badge()
-                    ->color(fn(string $state): string => match ($state) {
-                        'Active' => 'success',
-                        'Inactive' => 'danger',
-                    }),
+                    ->badge(),
                 IconColumn::make('personal_data_sheet')
                     ->label('PDS')
                     ->boolean()
@@ -75,14 +71,14 @@ class MembersTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime('M d, Y')
+                    ->dateTime('M d, Y h:i A')
                     ->sortable()
                     ->description(fn(Member $record): string => $record->updated_at
                         ? \Carbon\Carbon::parse($record->updated_at)->diffForHumans()
                         : '')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('deleted_at')
-                    ->dateTime('M d, Y')
+                    ->dateTime('M d, Y h:i A')
                     ->sortable()
                     ->description(fn(Member $record): string => $record->deleted_at
                         ? \Carbon\Carbon::parse($record->deleted_at)->diffForHumans()
