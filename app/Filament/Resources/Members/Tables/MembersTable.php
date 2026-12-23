@@ -9,6 +9,7 @@ use App\Services\MemberQrCode;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Illuminate\Support\Carbon;
@@ -102,6 +103,11 @@ class MembersTable
                     EditAction::make()
                         ->slideOver()
                         ->modalWidth('md'),
+                    DeleteAction::make()
+                        ->modalHeading('Archive Member')
+                        ->label('Archive')
+                        ->modalDescription('This member will be archived. Are you sure you want to continue?')
+                        ->modalSubmitActionLabel('Confirm'),
                     Action::make('printQr')
                         ->label('Print QR')
                         ->icon(Heroicon::OutlinedQrCode)

@@ -94,6 +94,7 @@ class UsersTable
                         ->label('Revoke access')
                         ->icon(Heroicon::OutlinedArrowUturnLeft)
                         ->color('danger')
+                        ->modalDescription('Once revoked, this user will no longer be able to log in. Are you sure you want to continue?')
                         ->requiresConfirmation()
                         ->visible(fn($record) => filled($record->approved_at) && ! $record->is(auth()->user()))
                         ->action(function ($record) {
