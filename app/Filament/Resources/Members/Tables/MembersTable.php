@@ -12,6 +12,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\RestoreAction;
 use Illuminate\Support\Carbon;
 use Filament\Actions\ViewAction;
 use Filament\Support\Enums\FontWeight;
@@ -108,6 +109,7 @@ class MembersTable
                         ->label('Archive')
                         ->modalDescription('This member will be archived. Are you sure you want to continue?')
                         ->modalSubmitActionLabel('Confirm'),
+                    RestoreAction::make(),
                     Action::make('printQr')
                         ->label('Print QR')
                         ->icon(Heroicon::OutlinedQrCode)
